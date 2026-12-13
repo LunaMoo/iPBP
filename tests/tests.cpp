@@ -548,10 +548,15 @@ static void testCApi() {
     CHECK(ipbp_pbp_to_iso(job, pbpP.c_str(), outP.c_str(), nullptr) == IPBP_OK);
     CHECK(readFile(outP) == iso);
     std::remove(outP.c_str());
-    // cancel
+    // cancel: pin the thread count (batch = 4 * threads = 8 blocks) so the ISO (~32 blocks) always
+    // spans several batches, whatever the core count; otherwise the 2nd progress call could be the
+    // final one and cancelling would come too late
+    ipbp_pbp2iso_options po;
+    ipbp_pbp2iso_options_init(&po);
+    po.threads = 2;
     ctx.calls = 0;
     ctx.cancelAt2 = true;
-    CHECK(ipbp_pbp_to_iso(job, pbpP.c_str(), outP.c_str(), nullptr) == IPBP_CANCELLED);
+    CHECK(ipbp_pbp_to_iso(job, pbpP.c_str(), outP.c_str(), &po) == IPBP_CANCELLED);
     CHECK(!exists(outP));
     CHECK(std::string(ipbp_job_error(job)).size() > 0);
     // errors
