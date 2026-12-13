@@ -248,6 +248,22 @@ static void testRoundTrips() {
         mx.threads = 3;
         CHECK(roundTrip(makeIso(16 * 40, "ULES00001", 5), mx));
     }
+    // uniform-only compression: compresses constant-byte blocks, leaves non-uniform data stored
+    {
+        std::vector<uint8_t> isoU = makeIso(16 * 20, "ULUS99998", 7);
+        // Ensure at least two whole 32 KiB uniform blocks exist (zeros and 0x10 fill).
+        memset(&isoU[16 * 4 * 2048], 0x00, 16 * 2048);
+        memset(&isoU[16 * 5 * 2048], 0x10, 16 * 2048);
+        IsoToPbpOptions d, u, n;
+        d.deterministicSeed = u.deterministicSeed = n.deterministicSeed = 99;
+        u.uniformBlocksOnly = true;
+        n.compress = false;
+        std::vector<uint8_t> pd, pu, pn;
+        CHECK(roundTrip(isoU, d, &pd));
+        CHECK(roundTrip(isoU, u, &pu));
+        CHECK(roundTrip(isoU, n, &pn));
+        CHECK(pd.size() < pu.size() && pu.size() < pn.size());
+    }
     // exactly whole blocks
     CHECK(roundTrip(makeIso(16 * 40, "ULES00001", 5), IsoToPbpOptions{}));
     // tiny image (single block)
@@ -544,6 +560,11 @@ static void testCApi() {
     CHECK(readFile(outP) == iso);
     std::remove(outP.c_str());
     io.compress = IPBP_COMPRESS_MAX;
+    CHECK(ipbp_iso_to_pbp(job, isoP.c_str(), pbpP.c_str(), &io) == IPBP_OK);
+    CHECK(ipbp_pbp_to_iso(job, pbpP.c_str(), outP.c_str(), nullptr) == IPBP_OK);
+    CHECK(readFile(outP) == iso);
+    std::remove(outP.c_str());
+    io.compress = IPBP_COMPRESS_UNIFORM;
     CHECK(ipbp_iso_to_pbp(job, isoP.c_str(), pbpP.c_str(), &io) == IPBP_OK);
     CHECK(ipbp_pbp_to_iso(job, pbpP.c_str(), outP.c_str(), nullptr) == IPBP_OK);
     CHECK(readFile(outP) == iso);

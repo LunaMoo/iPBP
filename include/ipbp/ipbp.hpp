@@ -92,6 +92,10 @@ struct IsoToPbpOptions {
     // With compress: search harder for the smallest LZRC (optimal parsing), about 5-10x slower.
     // Still plain LZRC that the PSP decodes, but no longer byte-identical to sign_np's output.
     bool maxCompression = false;
+    // With compress: only LZRC-compress uniform constant-byte blocks (e.g. empty UMD padding),
+    // leaving all non-uniform data blocks uncompressed. Matches official PSN EBOOTs built
+    // without full-image compression and avoids NP9660 hangs on sensitive titles.
+    bool uniformBlocksOnly = false;
     // Content ID "XXYYYY-AAAABBBBB_CC-DDDDDDDDDDDDDDDD". Empty: "UP0000-<DISC_ID>_00-0000000000000000".
     std::string contentId;
     // Version key. Empty: NPDRM fixed key derived from the content id (NP flags 0x01000003),

@@ -92,6 +92,7 @@ ipbp::IsoToPbpOptions isoToPbpOptions(const ipbp_iso2pbp_options* o) {
     ipbp::IsoToPbpOptions opt;
     opt.compress = o->compress != IPBP_COMPRESS_NONE;
     opt.maxCompression = o->compress == IPBP_COMPRESS_MAX;
+    opt.uniformBlocksOnly = o->compress == IPBP_COMPRESS_UNIFORM;
     if (o->content_id) opt.contentId = o->content_id;
     if (o->version_key) {
         std::array<uint8_t, 16> k;

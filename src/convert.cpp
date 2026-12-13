@@ -296,8 +296,9 @@ Result isoToPbp(InputStream& iso, OutputStream& out, const IsoToPbpOptions& opt,
             Slot& s = slots[k];
             s.compressed = false;
             s.size = kBlockSize;
-            if (opt.compress) {
-                int c = opt.maxCompression
+            if (opt.compress && (!opt.uniformBlocksOnly ||
+                                 std::all_of(s.raw.begin(), s.raw.end(), [&](uint8_t b) { return b == s.raw[0]; }))) {
+                int c = (opt.maxCompression && !opt.uniformBlocksOnly)
                             ? psp::lzrcCompressMax(s.packed.data(), (int)s.packed.size() - 16, s.raw.data(), kBlockSize)
                             : psp::lzrcCompress(s.packed.data(), (int)s.packed.size() - 16, s.raw.data(), kBlockSize);
                 if (c > 0 && (uint64_t)c * 100 <= 0x2CFFFF) {  // sign_np: keep only if <= ~90%

@@ -35,6 +35,7 @@ ipbp check game.iso                 # good dump / overdump / underdump
 |---|---|
 | `-n, --no-compress` | store blocks uncompressed (default: LZRC, kept when a block shrinks to ≤ 90%) |
 | `-m, --max` | smallest LZRC: optimal parsing instead of greedy, about 5–10× slower. Still plain LZRC that real PSPs decode, but not byte-identical to sign_np |
+| `-u, --uniform-only` | LZRC-compress only uniform constant-byte blocks (e.g. empty UMD padding), leaving real data blocks uncompressed |
 | `-c, --content-id ID` | `XXYYYY-AAAABBBBB_CC-DDDDDDDDDDDDDDDD` (default `UP0000-<DISC_ID>_00-0000000000000000`) |
 | `-k, --version-key HEX` | 32 hex digits (default: the NPDRM fixed key, NP flags `0x01000003`) |
 | `-s, --startdat FILE` | boot screen PNG |

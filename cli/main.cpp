@@ -63,6 +63,8 @@ void usage() {
             "  -n, --no-compress        store blocks uncompressed\n"
             "  -m, --max                smallest LZRC (much slower; still decodes on a PSP,\n"
             "                           but not byte-identical to sign_np)\n"
+            "  -u, --uniform-only       compress only uniform constant-byte blocks (e.g. zero\n"
+            "                           padding), leaving real data blocks uncompressed\n"
             "  -c, --content-id ID      content id XXYYYY-AAAABBBBB_CC-DDDDDDDDDDDDDDDD\n"
             "                           (default UP0000-<DISC_ID>_00-0000000000000000)\n"
             "  -k, --version-key HEX    16-byte version key as 32 hex digits (default: fixed key)\n"
@@ -239,6 +241,7 @@ int main(int argc, char** argv) {
             return 0;
         } else if (a == "-n" || a == "--no-compress") iopt.compress = false;
         else if (a == "-m" || a == "--max") iopt.maxCompression = true;
+        else if (a == "-u" || a == "--uniform-only") iopt.uniformBlocksOnly = true;
         else if (a == "-c" || a == "--content-id") iopt.contentId = need("--content-id");
         else if (a == "-k" || a == "--version-key") {
             std::array<uint8_t, 16> k;
