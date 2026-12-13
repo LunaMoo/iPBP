@@ -368,6 +368,7 @@ Result isoToPbp(InputStream& iso, OutputStream& out, const IsoToPbpOptions& opt,
     memcpy(h + 0x70, cid.data() + 7, 4);
     h[0x74] = '-';
     memcpy(h + 0x75, cid.data() + 11, 5);
+    wr32(h + 0x84, (uint32_t)opt.decThreadPriority);
     memcpy(h + 0xA0, headerKey, 16);
     memcpy(h + 0xB0, tableMac, 16);
     rnd.fill(h + 0xD0, 8, "npumdimg header random");

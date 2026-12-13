@@ -101,6 +101,7 @@ ipbp::IsoToPbpOptions isoToPbpOptions(const ipbp_iso2pbp_options* o) {
     if (o->startdat_png && o->startdat_png_size)
         opt.startdatPng.assign(o->startdat_png, o->startdat_png + o->startdat_png_size);
     opt.threads = o->threads;
+    opt.decThreadPriority = o->dec_thread_priority;
     return opt;
 }
 

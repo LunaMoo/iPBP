@@ -39,6 +39,7 @@ ipbp check game.iso                 # good dump / overdump / underdump
 | `-k, --version-key HEX` | 32 hex digits (default: the NPDRM fixed key, NP flags `0x01000003`) |
 | `-s, --startdat FILE` | boot screen PNG |
 | `--seed N` | reproducible output (fixed header key and signature nonces) |
+| `--dec-priority N` | `SceNp9660Dec` thread priority written to NPUMDIMG header `0x84` (`0` = firmware default, `-1` = inherit caller's priority) |
 | `--no-verify` | PBP→ISO: skip per-block MAC checks |
 | `--trim` | PBP→ISO: cut the image at the ISO9660 volume size |
 | `-t, --threads N` | worker threads (default: CPU count) |

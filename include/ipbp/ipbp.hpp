@@ -106,6 +106,10 @@ struct IsoToPbpOptions {
     // When set, the header key / nonces are derived from this value instead of a random
     // source, making the output byte-for-byte reproducible.
     std::optional<uint64_t> deterministicSeed;
+    // NPUMDIMG header offset 0x84: SceNp9660Dec LZRC decompression thread priority.
+    // 0 = firmware default, <0 (e.g. -1) = inherit the calling I/O thread's priority
+    // (avoids priority-inversion deadlocks on titles that busy-wait on async reads).
+    int32_t decThreadPriority = 0;
 };
 
 Result isoToPbp(InputStream& iso, OutputStream& pbp, const IsoToPbpOptions& opt = {}, const Callbacks& cb = {},
