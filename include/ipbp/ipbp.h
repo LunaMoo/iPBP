@@ -63,6 +63,7 @@ typedef struct ipbp_iso2pbp_options {
     const uint8_t* startdat_png; /* optional boot screen PNG (480x272) */
     size_t startdat_png_size;
     unsigned threads;            /* 0 = auto */
+    int32_t dec_thread_priority; /* NPUMDIMG 0x84: 0 = default, -1 = inherit caller */
 } ipbp_iso2pbp_options;
 
 typedef struct ipbp_pbp2iso_options {

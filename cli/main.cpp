@@ -68,6 +68,8 @@ void usage() {
             "  -k, --version-key HEX    16-byte version key as 32 hex digits (default: fixed key)\n"
             "  -s, --startdat FILE.png  boot screen image (480x272 PNG)\n"
             "      --seed N             reproducible output (fixed header key / nonces)\n"
+            "      --dec-priority N     SceNp9660Dec thread priority in NPUMDIMG header 0x84\n"
+            "                           (0 = default, -1 = inherit caller)\n"
             "PBP -> ISO options:\n"
             "      --no-verify          skip per-block MAC verification\n"
             "      --trim               cut the image at the ISO9660 volume size\n"
@@ -255,7 +257,16 @@ int main(int argc, char** argv) {
                 return 2;
             }
         } else if (a == "--seed") iopt.deterministicSeed = strtoull(need("--seed").c_str(), nullptr, 0);
-        else if (a == "--no-verify") popt.verify = false;
+        else if (a == "--dec-priority") {
+            std::string s = need("--dec-priority");
+            char* end = nullptr;
+            long v = strtol(s.c_str(), &end, 0);
+            if (!end || end == s.c_str() || *end != '\0') {
+                fprintf(stderr, "error: --dec-priority must be an integer\n");
+                return 2;
+            }
+            iopt.decThreadPriority = (int32_t)v;
+        } else if (a == "--no-verify") popt.verify = false;
         else if (a == "--trim") popt.trimToVolumeSize = true;
         else if (a == "-t" || a == "--threads") threads = (unsigned)atoi(need("--threads").c_str());
         else if (a == "-f" || a == "--force") force = true;

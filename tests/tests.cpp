@@ -254,6 +254,16 @@ static void testRoundTrips() {
     CHECK(roundTrip(makeIso(30, "NPJH00002", 6), IsoToPbpOptions{}));
     // non sector-aligned input size
     CHECK(roundTrip(makeIso(100, "ULUS10041", 7, 1000), IsoToPbpOptions{}));
+    // NPUMDIMG 0x84 SceNp9660Dec thread priority (-1 = inherit caller priority)
+    {
+        IsoToPbpOptions p0, pm1;
+        p0.deterministicSeed = pm1.deterministicSeed = 123;
+        pm1.decThreadPriority = -1;
+        std::vector<uint8_t> b0, bm1;
+        CHECK(roundTrip(iso, p0, &b0));
+        CHECK(roundTrip(iso, pm1, &bm1));
+        CHECK(b0.size() == bm1.size() && b0 != bm1);
+    }
 }
 
 // Both LZRC encoders on blocks built to hit the format's edges: 2-3 byte matches (distance must
@@ -536,6 +546,9 @@ static void testCApi() {
     CHECK(io.compress == 1);
     CHECK(ipbp_iso_to_pbp(job, isoP.c_str(), pbpP.c_str(), &io) == IPBP_OK);
     CHECK(ctx.total == iso.size());
+    io.dec_thread_priority = -1;
+    CHECK(ipbp_iso_to_pbp(job, isoP.c_str(), pbpP.c_str(), &io) == IPBP_OK);
+    io.dec_thread_priority = 0;
     ipbp_pbp_info info;
     CHECK(ipbp_read_pbp_info(job, pbpP.c_str(), &info) == IPBP_OK);
     CHECK(std::string(info.disc_id) == "ULJM-05000");
